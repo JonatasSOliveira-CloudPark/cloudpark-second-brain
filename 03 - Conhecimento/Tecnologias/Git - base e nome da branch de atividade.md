@@ -8,6 +8,7 @@ Abrangência: **processo** (repos `cloudpark/cloudpark-erp` e `cloudpark/cloudpa
 - As branches derivadas são `<branch>-test` e `<branch>-rc`.
 - Exceção histórica: a atividade erp#723 (2026-10-22) tem a branch `cloudpark/cloudpark-erp/723`, sem slug, criada antes da regra de 2026-10-28. As derivadas `723-test` e `723-rc` seguiram o mesmo nome base, e a skill `promover-rc` aceitou esse nome.
 - O prefixo dos commits sai do nome, com `#` antes do número e sem o slug: `cloudpark/cloudpark-erp/#736: feat(...)`.
+- Hipótese (2026-11-26, não validada pelo time): quando já existe uma branch remota com o mesmo nome e sem PR, não sobrescrever. Criar a branch da PR para a `stable` com o sufixo `-stable` (ex.: `...-patio-403-stable`), no mesmo padrão de `-test` e `-rc`. Caso da #966 no ParkPro, PR [#192](https://github.com/cloudpark/cloudpark-parkpro/pull/192).
 
 ## Branch que nasce de HEAD errado (worktree)
 - A branch criada pelo ambiente de worktree pode partir de um HEAD que não é a `stable`. Caso de 2026-10-22: o HEAD estava 110 commits à frente da `stable` e trazia merges de outras atividades.

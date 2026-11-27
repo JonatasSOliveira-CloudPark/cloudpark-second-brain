@@ -87,10 +87,22 @@ Conhecimento do projeto `cloudpark/cloudpark-erp` confirmado em sessões de trab
 - WAF (AWS): `SizeRestrictions_BODY` está em Count nas distribuições de prod e QA (informado por infra em 2026-10-26). Count só registra, não bloqueia.
 - Pendente: suspeita de `CrossSiteScripting_BODY` (grupo gerenciado) em Block, bloqueando o upload multipart de foto (`/api/v2/parkpro/field/visits/{id}/photos/`). Não confirmada: depende do log do WAF com `terminatingRuleId`. Ver [[Erro HTTP com mensagem genérica - origem fora da view]].
 
+## Push FCM em STAGE dev e local (confirmado no código, 2026-11-24)
+- `erp/settings.py`: `FAKE_EXTERNAL_INTEGRATIONS = STAGE in ('dev', 'local')`. Com essa flag ligada, `FCMService._do_request` (`parkpro/firebase/fcm.py`) não envia nada: só registra "push real não enviado" e devolve sucesso.
+- Consequência: a ação chega ao ERP com "aviso enviado", mas o aparelho não recebe nada. Testar push (ex.: `FIELD_TECHNICIAN_REFRESH_VISITS` na liberação de local incorreto) exige um ambiente com STAGE fora de dev e local.
+- Não há variável de ambiente separada para ligar o envio real em dev. A flag é derivada do STAGE.
+
+## Login de operador do pátio e stub local (confirmado no código, 2026-11-26)
+- O login de operador (`POST /api/v1/parkpro/auth/`) exige `parking_id` (texto). Sem ele, responde 400 dizendo que o e-mail é obrigatório.
+- Stub local: `scripts/parking_operator_stub.py` simula os endpoints de operador do pátio. O ERP só aponta para ele com `PARKING_OPERATOR_STUB_URL=http://127.0.0.1:<porta>`, e a guarda (`erp/operator_stub_settings.py`) recusa outro `STAGE` que não dev ou local, e outro host. Passo a passo em `scripts/README.md`, "Stub de operadores do pátio".
+- O arquivo de operadores de teste fica fora do repositório. Credenciais não vão para o Vault.
+- Erros do Cognito na checagem de pátio (`ParkingDomain.get_user_parking`): `ClientError` vira 503 `PARKING_SCOPE_UNAVAILABLE` com `log()`; `BotoCoreError` (rede, timeout) também vira 503 com `log()`; `UserNotFoundException` é "sem acesso" (400), e não falha temporária.
+
 ## Relacionados
 - [[732 - Falar com Suporte (técnico)]]
 - [[Erro HTTP com mensagem genérica - origem fora da view]]
 - [[739 - Alarme de plantão em celular compartilhado]]
 - [[686 - Aceite de plantão na reabertura de chamado]]
+- [[906 - Avaliação negativa em horário de plantão]]
 - [[Django + PostgreSQL - recriar índice sem travar a tabela]]
 - [[Idempotência de POST com ID do cliente - efeitos colaterais]]

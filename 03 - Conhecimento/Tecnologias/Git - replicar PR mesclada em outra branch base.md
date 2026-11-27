@@ -60,3 +60,21 @@ Abrangência: **processo** (fluxo de release, repos `cloudpark/cloudpark-erp` e 
 - O commit de merge de `test` dentro da branch (`chore(merge)`) não foi aplicado: traz o trabalho de outras tasks.
 - `package.json` e `pnpm-lock.yaml` conflitam em cada base (a RC e a stable têm outras versões). Resolver o `package.json` à mão, sem o pacote removido, e regenerar o lock com `pnpm install --lockfile-only --ignore-scripts`. Depois, seguir os cherry-picks.
 - Conferência: `git diff --stat origin/<base> HEAD` com os arquivos da atividade e `pnpm exec jest` nas áreas alteradas.
+
+## Caso 176-rc (2026-11-24): PR mesclada na test, branch remota apagada
+- Depois do merge, a branch remota da PR já não existe. `origin/<atividade>-test..` falha com "unknown revision", então os commits saem da própria PR: `gh pr view <n> --json commits`, que traz os hashes do head.
+- Os 8 commits da PR (sem merges) foram aplicados em ordem sobre `origin/release_candidate` com `git cherry-pick`, sem conflito. Testes das áreas alteradas: 25 suítes, 274 testes.
+- Conferir a base e o assignee com `gh pr view <n> --json baseRefName,reviewRequests,assignees`.
+
+## Caso 966 → 26.11.23.5 (2026-11-26): PR mesclada no master, release mais antiga
+- Os commits da atividade saem pelo prefixo, porque o merge da PR também está no `master`: `git log --reverse --format=%h --grep='^cloudpark/cloudpark-erp/966' origin/master` (9 commits).
+- Antes de aplicar, conferir que nenhum já está na release: `git merge-base --is-ancestor <hash> origin/<release>` para cada um.
+- Branch nova com `git worktree add -b <nova> <caminho> origin/<release>` e cherry-pick dos 9, em ordem, sem conflito (um merge automático em `parkpro/views.py`).
+- `.env` não é versionado: copiar do worktree de origem para testar.
+- Testes: 301 em `parkpro` e `parking.tests_operator_stub`, sem migration nova (`makemigrations --check` sem mudanças).
+- Antes da PR, conferir se a release é a que vai a produção. A `26.11.23.5` era anterior às tags `prod-26.11.23.6`, `.7` e `.8`. Verificar com `git ls-remote --tags origin 'prod-26.11*'`.
+
+## Caso 966 no ParkPro (2026-11-26): base `stable` atrás da `test`, PR já mesclada
+- `git rev-list --count origin/stable..HEAD` deu 171: a `stable` não tinha as atividades que já estavam na `test`. Os commits certos foram os 6 da atividade, pelo prefixo `cloudpark/cloudpark-erp/966:` em `origin/test` (`git log origin/test --no-merges --reverse --grep=...`).
+- Aplicados sobre `origin/stable` e, depois, sobre `origin/release_candidate`, sem conflito. Houve merge automático em `Ticket.service.test.ts` e `TicketInfo/index.test.tsx`. Conferir com `git diff --stat` antes de abrir a PR.
+- Na `stable`, o typecheck já tinha 2 erros em `VisitInfoCard.test.tsx`, sem relação com a atividade. Ver [[ParkPro - Notas técnicas]].

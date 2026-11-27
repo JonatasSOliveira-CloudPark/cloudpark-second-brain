@@ -128,6 +128,12 @@ Conhecimento do app `cloudpark/parkpro` (React Native/Expo) confirmado no códig
 - Com `pnpm start`, o Expo grava as variáveis `EXPO_PUBLIC_*` no bundle. Depois de mudar o `.env`, rode `pnpm start -c`.
 - Vários worktrees do mesmo repo podem ter servidores Metro na porta 8081. Confira qual pasta está servindo antes de depurar.
 
+## Ambiente de desenvolvimento: banner, ONLINE e LogBox (#679, 2026-11-23)
+- `EXPO_PUBLIC_SHOW_ENVIRONMENT_INDICATOR=false` esconde o banner "AMBIENTE DE TESTES". Fora de prod, o padrão é mostrar.
+- `EXPO_PUBLIC_HIDE_LOGBOX=true` chama `LogBox.ignoreAllLogs(true)`, só com `__DEV__`. Não afeta builds de QA ou produção.
+- `EXPO_PUBLIC_SHOW_OFFLINE_TOGGLE=false` esconde a tag ONLINE/OFFLINE.
+- As três ficam no `.env` local (git-ignored). Para valer, rode `pnpm start -c`. Úteis para capturas de tela de guia.
+
 ## Testes: limite de memória e mock do reanimated (2026-10-28)
 - Sem limite de workers, o jest sobe até um processo por núcleo. Numa máquina de 7 GB, isso estourou a memória e travou o computador.
 - Para rodar com segurança localmente: `systemd-run --user --scope -q -p MemoryMax=4G -p MemorySwapMax=0 env NODE_OPTIONS=--max-old-space-size=1024 pnpm exec jest -w 3 <caminhos>`.
@@ -150,6 +156,10 @@ Conhecimento do app `cloudpark/parkpro` (React Native/Expo) confirmado no códig
 
 ## Ambiente local (worktree e node_modules)
 - O `node_modules` de um worktree pode ser um symlink para o checkout principal. Nesse caso, `pnpm install` ou `pnpm add` no worktree altera a árvore compartilhada, e o pnpm pode recusar com `ERR_PNPM_UNEXPECTED_VIRTUAL_STORE`. Para checar só o lockfile, usar `pnpm install --lockfile-only --frozen-lockfile`.
+- Confirmado em 2026-11-26: depois de trocar para uma branch que adiciona dependência nativa (`expo-clipboard`, #172), o APK instalado no celular dá "Cannot find native module 'ExpoClipboard'". Solução: `pnpm exec expo run:android`, que recompila e reinstala. Trocar só o código e recarregar o Metro não basta.
+- Pendente (2026-11-26): depois desse rebuild, o app mostrou "TypeError: Cannot read property 'EventEmitter' of undefined" em `expo-modules-core` (`globalThis.expo` vazio). O `expo prebuild --clean` não resolveu, e as versões de `expo-modules-core` batem. Causa não confirmada. Pendente: comparar com um build da `test` antes de mexer no código.
+- Confirmado em 2026-11-26: a `stable` tem 2 erros de TypeScript em `src/presentation/pages/field-tech/VisitDetails/components/VisitInfoCard.test.tsx` (arquivo de teste, já existentes). Não são da #966. Pendente: corrigir em commit separado.
+
 ## Build iOS: EAS e CircleCI (verificado em 2026-11-09)
 - O CircleCI escolhe o perfil pela branch: `test` usa o perfil `test`, `stable` usa `production` e `release_candidate` usa `release_candidate` (`.circleci/config.yml`, bloco "Build & Submit"). O comando é `eas-cli@20.4.0 build --non-interactive --auto-submit-with-profile <perfil>`.
 - Todos os perfis iOS usam `credentialsSource: remote`: certificado e provisioning profile ficam no Expo, não no computador.

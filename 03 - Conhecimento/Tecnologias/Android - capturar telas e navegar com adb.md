@@ -16,5 +16,7 @@ Gerar capturas reais de um app Android para documentação, sem instalar nada al
 - O primeiro toque, às vezes, não registra. Recapture antes de repetir, porque um toque repetido pode disparar uma ação que muda dados.
 - Um toque em botão pode abrir app externo (mapas, por exemplo). Confira o estado antes de seguir.
 - Não há confirmação de que o `scrcpy` funciona neste ambiente. Esta nota cobre só o adb.
+- `adb shell input text` precisa de `%s` no lugar de espaço. Sem isso, o texto sai cortado.
+- `adb shell input keyevent 4` fecha o teclado sem fechar o modal aberto (confirmado em 2026-11-17, no modal de local incorreto).
 
 Relacionado: [[ParkPro - Notas técnicas]]
