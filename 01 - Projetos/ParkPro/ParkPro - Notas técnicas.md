@@ -187,3 +187,11 @@ Conhecimento do app `cloudpark/parkpro` (React Native/Expo) confirmado no códig
 - `respond` aceita como sucesso a resposta terminal (`already_taken`, `already_responded`, `notification_not_found`, `ticket_not_found`) e trata 400 com `detail` como erro do backend.
 - A volta do aceite é tratada no foco da tela de alarme; ver [[React Navigation - voltar de tela com estado de fluxo preso]].
 - Decisão: [[2026-11-11 - Mensagem automática do aceite configurada no ERP (#881)]].
+
+## Fotos da visita (#813)
+**Status:** confirmado no código revisado. Ainda sem aprovação do QA.
+- Fila de fotos por técnico, guardada no aparelho, com caminho relativo à pasta de fotos. O `Idempotency-Key` do envio é o id local da foto, então o reenvio não duplica no ERP.
+- Falha temporária (rede, 5xx, 408, 429) volta a pendente com backoff de até 5 min e retoma ao voltar a rede ou ao abrir a visita. Os 4xx (exceto 401 e 404 de sessão) são falha permanente.
+- Concluir espera as fotos subirem, com o botão "Aguardar" e teto de 10 min. Cancelar, Pedir retorno e Sair da conta ficam bloqueados enquanto houver foto não enviada.
+- Fotos da câmera vão para a galeria padrão, sem álbum próprio: [[2026-12-01 - Fotos da visita sem álbum próprio na galeria (#813)]]. Detalhes da permissão: [[expo-media-library - galeria, álbum e permissões]].
+- Depende do ERP (cloudpark-erp#998, mergeado em 01/12): GET da lista de fotos e envio com envelope `{success, data}`.
